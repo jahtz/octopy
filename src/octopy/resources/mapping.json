@@ -1,0 +1,137 @@
+{
+    "advert": {
+        "region": "AdvertRegion",
+        "type": null,
+        "custom": null
+    },
+    "chart": {
+        "region": "ChartRegion",
+        "type": null,
+        "custom": null
+    },
+    "chem": {
+        "region": "ChemRegion",
+        "type": null,
+        "custom": null
+    },
+    "custom": {
+        "region": "CustomRegion",
+        "type": null,
+        "custom": null
+    },
+    "graphic": {
+        "region": "GraphicRegion",
+        "type": null,
+        "custom": null
+    },
+    "image": {
+        "region": "ImageRegion",
+        "type": null,
+        "custom": null
+    },
+    "line drawing": {
+        "region": "LineDrawingRegion",
+        "type": null,
+        "custom": null
+    },
+    "map": {
+        "region": "MapRegion",
+        "type": null,
+        "custom": null
+    },
+    "maths": {
+        "region": "MathsRegion",
+        "type": null,
+        "custom": null
+    },
+    "music": {
+        "region": "MusicRegion",
+        "type": null,
+        "custom": null
+    },
+    "noise": {
+        "region": "NoiseRegion",
+        "type": null,
+        "custom": null
+    },
+    "separator": {
+        "region": "SeparatorRegion",
+        "type": null,
+        "custom": null
+    },
+    "table": {
+        "region": "TableRegion",
+        "type": null,
+        "custom": null
+    },
+    "unknown": {
+        "region": "UnknownRegion",
+        "type": null,
+        "custom": null
+    },
+    "paragraph": {
+        "region": "TextRegion",
+        "type": "paragraph",
+        "custom": null
+    },
+    "endnote": {
+        "region": "TextRegion",
+        "type": "endnote",
+        "custom": null
+    },
+    "header": {
+        "region": "TextRegion",
+        "type": "header",
+        "custom": null
+    },
+    "heading": {
+        "region": "TextRegion",
+        "type": "heading",
+        "custom": null
+    },
+    "signature-mark": {
+        "region": "TextRegion",
+        "type": "signature-mark",
+        "custom": null
+    },
+    "catch-word": {
+        "region": "TextRegion",
+        "type": "catch-word",
+        "custom": null
+    },
+    "drop-capital": {
+        "region": "TextRegion",
+        "type": "drop-capital",
+        "custom": null
+    },
+    "page-number": {
+        "region": "TextRegion",
+        "type": "page-number",
+        "custom": null
+    },
+    "footnote": {
+        "region": "TextRegion",
+        "type": "footnote",
+        "custom": null
+    },
+    "marginalia": {
+        "region": "TextRegion",
+        "type": "marginalia",
+        "custom": null
+    },
+    "caption": {
+        "region": "TextRegion",
+        "type": "caption",
+        "custom": null
+    },
+    "other": {
+        "region": "TextRegion",
+        "type": "other",
+        "custom": null
+    },
+    "text": {
+        "region": "TextRegion",
+        "type": "paragraph",
+        "custom": null
+    }
+}
