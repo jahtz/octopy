@@ -58,7 +58,7 @@ def cli_inspect(
         
         try:
             nn: TorchVGSLModel = TorchVGSLModel.load_model(model)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.error(f'Could not load model: {exc}')
         
         metadata: dict = nn.user_metadata

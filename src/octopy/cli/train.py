@@ -365,7 +365,7 @@ def cli_train(**kwargs) -> None:
      ) as progress:
           progress.add_task('Initialize', total=None)
           
-          from octopy.train import Trainer, DataConfig, TrainerConfig
+          from octopy.train import DataConfig, Trainer, TrainerConfig
           for name in ('lightning', 'lightning.pytorch'):
                lg = logging.getLogger(name)
                lg.handlers.clear()

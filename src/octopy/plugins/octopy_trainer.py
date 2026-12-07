@@ -20,7 +20,7 @@ from kraken.lib.models import validate_hyper_parameters
 from kraken.lib.train import SegmentationModel
 from kraken.lib.xml import XMLPage
 from lightning.pytorch.utilities.parsing import save_hyperparameters
-from lxml import etree  # ty:ignore[unresolved-import]
+from lxml import etree
 from torch.utils.data import Subset, random_split
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -72,23 +72,23 @@ def parse_page_patch(self):
     else:
         self.imagename = base_directory / f'{self.filename.name.split(".")[0]}{self.image_extension}'
         
-    self.image_size = int(image.get('imageWidth')), int(image.get('imageHeight'))
+    self.image_size = int(image.get('imageWidth')), int(image.get('imageHeight'))  # ty: ignore[invalid-argument-type]
 
     # parse region type and coords
     region_data = defaultdict(list)
     tr_region_order = []
 
-    self._tag_set = set(('default',))
+    self._tag_set = {'default'}
     tmp_transkribus_line_order = defaultdict(list)
 
     for region in image.iterfind('./{*}*'):
-        if not any([True if region.tag.endswith(k) else False for k in page_regions.keys()]):
+        if not any(bool(region.tag.endswith(k)) for k in page_regions):  # ty: ignore[missing-union-attribute, invalid-argument-type]
             continue
         region_id = region.get('id')
         coords = region.find('./{*}Coords')
         try:
-            coords = self._parse_page_coords(coords.get('points'))
-        except Exception:
+            coords = self._parse_page_coords(coords.get('points'))  # ty: ignore[missing-union-attribute]
+        except Exception:  # noqa: BLE001
             logger.info(f'Region {region_id} without coordinates')
             coords = None
         tags = {}
@@ -109,7 +109,7 @@ def parse_page_patch(self):
 
         # fall back to default region type if nothing is given
         if not rtype:
-            rtype = page_regions[region.tag.split('}')[-1]]
+            rtype = page_regions[region.tag.split('}')[-1]]  # ty: ignore[missing-union-attribute, invalid-argument-type]
 
         tags['type'] = [{'type': rtype}]
         region_data[rtype].append(Region(id=region_id, boundary=coords, tags=tags, language=region_default_lang))  # ty:ignore[invalid-argument-type]
@@ -130,8 +130,8 @@ def parse_page_patch(self):
             base = line.find('./{*}Baseline')
             baseline = None
             try:
-                baseline = self._parse_page_coords(base.get('points'))
-            except Exception:
+                baseline = self._parse_page_coords(base.get('points'))  # ty: ignore[missing-union-attribute]
+            except Exception:  # noqa: BLE001
                 logger.info(f'TextLine {line_id} without baseline')
                 if self.type == 'baselines':
                     continue
@@ -139,8 +139,8 @@ def parse_page_patch(self):
             pol = line.find('./{*}Coords')
             boundary = None
             try:
-                boundary = self._parse_page_coords(pol.get('points'))
-            except Exception:
+                boundary = self._parse_page_coords(pol.get('points'))  # ty: ignore[missing-union-attribute]
+            except Exception:  # noqa: BLE001
                 logger.info(f'TextLine {line_id} without polygon')
                 if self.type == 'bbox':
                     continue
@@ -163,7 +163,7 @@ def parse_page_patch(self):
                     tags['type'] = [{'type': ltype}]
                 if (line_ro := cs.get('readingOrder')) is not None and (line_ro_idx := line_ro[0].get('index')) is not None:
                     # look up region index from parent
-                    reg_cus = self._parse_page_custom(line.getparent().get('custom'))
+                    reg_cus = self._parse_page_custom(line.getparent().get('custom'))  # ty: ignore[missing-union-attribute]
                     if 'readingOrder' not in reg_cus or 'index' not in reg_cus['readingOrder']:
                         logger.info('Incomplete `custom` attribute reading order found.')
                     else:
@@ -190,7 +190,7 @@ def parse_page_patch(self):
 
             if self.type == 'baselines':
                 line_obj = BaselineLine(
-                    id=line_id,
+                    id=line_id,  # ty: ignore[invalid-argument-type]
                     baseline=baseline,  # ty:ignore[invalid-argument-type]
                     boundary=boundary,  # ty:ignore[invalid-argument-type]
                     text=text,
@@ -198,21 +198,21 @@ def parse_page_patch(self):
                     language=line_langs,
                     split=line_split,
                     base_dir=line_dir,  # ty:ignore[invalid-argument-type]
-                    regions=[region_id]
+                    regions=[region_id]  # ty: ignore[invalid-argument-type]
                 )
             elif self.type == 'bbox':
                 flat_box = [point for pol in boundary for point in pol]  # ty:ignore[not-iterable]
                 xmin, xmax = min(flat_box[::2]), max(flat_box[::2])
                 ymin, ymax = min(flat_box[1::2]), max(flat_box[1::2])
                 line_obj = BBoxLine(
-                    id=line_id,
+                    id=line_id,  # ty: ignore[invalid-argument-type]
                     bbox=(xmin, ymin, xmax, ymax),
                     text=text,
                     tags=tags,  # ty:ignore[invalid-argument-type]
                     language=line_langs,
                     split=line_split,
                     base_dir=line_dir,  # ty:ignore[invalid-argument-type]
-                    regions=[region_id]
+                    regions=[region_id]  # ty: ignore[invalid-argument-type]
                 )
 
             self._lines[line_id] = line_obj
@@ -222,7 +222,7 @@ def parse_page_patch(self):
     # add transkribus-style region order
     self._orders['region_transkribus'] = {
         'order': [x[0] for x in sorted(tr_region_order, key=lambda k: k[1])],
-        'is_total': True if len(set(map(lambda x: x[0], tr_region_order))) == len(tr_region_order) else False,
+        'is_total': len({x[0] for x in tr_region_order}) == len(tr_region_order),
         'description': 'Explicit region order from `custom` attribute'
     }
 
@@ -244,10 +244,10 @@ def parse_page_patch(self):
     # parse explicit reading orders if they exist
     ro_el = doc.find('.//{*}ReadingOrder')
     if ro_el is not None:
-        reading_orders = ro_el.getchildren()
+        reading_orders = ro_el.getchildren()  # ty: ignore[deprecated]
         # UnorderedGroup at top-level => treated as multiple reading orders
-        if len(reading_orders) == 1 and reading_orders[0].tag.endswith('UnorderedGroup'):
-            reading_orders = reading_orders.getchildren()
+        if len(reading_orders) == 1 and reading_orders[0].tag.endswith('UnorderedGroup'):  # ty: ignore[missing-union-attribute, invalid-argument-type]
+            reading_orders = reading_orders.getchildren()  # ty: ignore[missing-attribute]
 
         def _parse_group(el):
 
@@ -314,14 +314,14 @@ def xmlpage_init_patch(
 
 def segmentation_module_init_patch(
     self,
-    hyper_params: dict = None,  # ty:ignore[invalid-parameter-default]
+    hyper_params: dict = None,  # ty:ignore[invalid-parameter-default]  # noqa: RUF013
     load_hyper_parameters: bool = False,
     progress_callback: Callable[[str, int], Callable[[None], None]] = lambda string, length: lambda: None,  # ty:ignore[invalid-parameter-default]
     message: Callable[[str], None] = lambda *args, **kwargs: None,
     output: str = 'model',
     spec: str = default_specs.SEGMENTATION_SPEC,
     model: PathLike | str | None = None,
-    training_data: Sequence[PathLike | str] | Sequence[Segmentation] = None,  # ty:ignore[invalid-parameter-default]
+    training_data: Sequence[PathLike | str] | Sequence[Segmentation] = None,  # ty:ignore[invalid-parameter-default]  # noqa: RUF013
     evaluation_data: Sequence[PathLike | str] | Sequence[Segmentation] | None = None,
     partition: float | None = 0.9,
     num_workers: int = 1,
@@ -448,7 +448,7 @@ def segmentation_module_init_patch(
                 _training_data.append(
                     XMLPage(file, format_type, image_extension=image_extension).to_container()  # ty:ignore[invalid-argument-type, unknown-argument]
                 ) 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.warning(f'Failed to parse {file}: {e}')
         training_data = _training_data
         if evaluation_data:
@@ -459,7 +459,7 @@ def segmentation_module_init_patch(
                     _evaluation_data.append(
                         XMLPage(file, format_type, image_extension=image_extension).to_container()  # ty:ignore[invalid-argument-type, unknown-argument]
                     )  
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     logger.warning(f'Failed to parse {file}: {e}')
             evaluation_data = _evaluation_data
     elif not format_type:
@@ -552,8 +552,8 @@ def segmentation_module_init_patch(
         raise ValueError('No valid validation data provided. Please add some.')
 
     # overwrite class mapping in validation set
-    val_set.dataset.num_classes = train_set.dataset.num_classes  # ty:ignore[unresolved-attribute]
-    val_set.dataset.class_mapping = train_set.dataset.class_mapping  # ty:ignore[unresolved-attribute]
+    val_set.dataset.num_classes = train_set.dataset.num_classes  # ty: ignore[missing-attribute]
+    val_set.dataset.class_mapping = train_set.dataset.class_mapping  # ty:ignore[missing-attribute]
 
     self.train_set = train_set
     self.val_set = val_set
@@ -563,6 +563,6 @@ class OctopyTrainer:
     @staticmethod
     def register() -> None:
         XMLPage._parse_page = parse_page_patch
-        XMLPage.__init__ = xmlpage_init_patch  # ty:ignore[invalid-assignment]
-        SegmentationModel.__init__ = segmentation_module_init_patch  # ty:ignore[invalid-assignment]
+        XMLPage.__init__ = xmlpage_init_patch
+        SegmentationModel.__init__ = segmentation_module_init_patch
         logger.info(f'Plugin: {OctopyTrainer.__name__} registered')

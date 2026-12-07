@@ -64,7 +64,7 @@ class TrainerConfig:
     warmup: int = 0
 
 
-class Trainer():
+class Trainer:
     """
     Class for training or finetuning a Kraken segmentation model.
     """
@@ -144,7 +144,7 @@ class Trainer():
             OctopyTrainer.register()
             custom_attributes['image_extension'] = data_config.image_extension
         except ImportError as exc:
-            logger.warning(f'Could not install custom SegmentationModel: {str(exc)}')
+            logger.warning(f'Could not install custom SegmentationModel: {exc!s}')
             
         
         self.segmentation_model = SegmentationModel(
@@ -189,14 +189,14 @@ class Trainer():
         table.add_column('Count', justify='right')
         for section in ('baselines', 'regions'):
             dataset = self.segmentation_model.train_set.dataset
-            for cls, idx in dataset.class_mapping[section].items():  # ty:ignore[unresolved-attribute]
+            for cls, idx in dataset.class_mapping[section].items():  # ty:ignore[missing-attribute]
                 if section == 'baselines' and self.data_config.merge_baselines is not None:
                     merged = self.data_config.merge_baselines.get(cls, [])
                 elif section == 'regions' and self.data_config.merge_regions is not None:
                     merged = self.data_config.merge_regions.get(cls, [])
                 else:
                     merged = []
-                count = dataset.class_stats[section][cls]  # ty:ignore[unresolved-attribute]
+                count = dataset.class_stats[section][cls]  # ty:ignore[missing-attribute]
                 table.add_row(section, cls, str(idx), ', '.join(merged), str(count))
         if (spinner := kwargs.get('console', None)) is not None:
             spinner.console.print(table, end='\n\n')
@@ -246,7 +246,7 @@ class Trainer():
         acc_devices = ['cuda', 'tpu', 'hpu', 'ipu']
         if device in auto_devices:
             return device, 'auto'
-        elif any([device.startswith(x) for x in acc_devices]):
+        elif any(device.startswith(x) for x in acc_devices):
             dv, i = device.split(':')
             if dv == 'cuda':
                 dv = 'gpu'
@@ -261,7 +261,7 @@ class Trainer():
             for v in value:
                 if v in rules:
                     raise ValueError(f'Source class cannot be merged into multiple target classes: {v}')
-                if v in merge.keys():
+                if v in merge:
                     raise ValueError(f'Nested merges are not allowed: {v}')
                 rules[v] = key
         return rules

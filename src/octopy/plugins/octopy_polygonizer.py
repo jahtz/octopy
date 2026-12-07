@@ -28,10 +28,10 @@ def _calculate_fallback(line: list[tuple[int, int]], fraction: float, h: int) ->
 
 def calculate_polygonal_environment(
     im: Image.Image = None,  # ty:ignore[invalid-parameter-default]
-    baselines: Sequence[Sequence[tuple[int, int]]] = None,  # ty:ignore[invalid-parameter-default]
-    suppl_obj: Sequence[Sequence[tuple[int, int]]] = None,  # ty:ignore[invalid-parameter-default]
+    baselines: Sequence[Sequence[tuple[int, int]]] = None,  # ty:ignore[invalid-parameter-default]  # noqa: RUF013
+    suppl_obj: Sequence[Sequence[tuple[int, int]]] = None,  # ty:ignore[invalid-parameter-default]  # noqa: RUF013
     im_feats: np.ndarray = None,  # ty:ignore[invalid-parameter-default]
-    scale: tuple[int, int] = None,  # ty:ignore[invalid-parameter-default]
+    scale: tuple[int, int] = None,  # ty:ignore[invalid-parameter-default]  # noqa: RUF013
     topline: bool | None= False,
     raise_on_error: bool = False
 ) -> Any:

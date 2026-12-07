@@ -133,7 +133,7 @@ def cli_predict(
                 out_dir = output or fp.parent
                 out_path: Path = out_dir / f'{fp.name.split(".")[0]}{suffix}'
                 res.save(out_path)
-            except Exception as err:
+            except Exception as err:  # noqa: BLE001
                 logger.error(f'Cloud not segment image {fp.as_posix()}: {err}')
                 
             progress.advance(task)

@@ -11,7 +11,7 @@ from kraken import blla
 from kraken.containers import BaselineLine, BBoxLine, Segmentation
 from kraken.lib.exceptions import KrakenInvalidModelException
 from kraken.lib.vgsl import TorchVGSLModel
-from PIL import Image, ImageFile
+from PIL import Image
 from pypxml import PageElement, PageType, PageUtil, PageXML
 
 from octopy.mapping import default_direction_mapping, default_region_mapping
@@ -38,7 +38,7 @@ class Segmenter:
                 from octopy.plugins import OctopyPolygonizer
                 OctopyPolygonizer.register(line_fallback_height)
             except ImportError as exc:
-                logger.warning(f'Could not install custom Polygonizer: {str(exc)}')
+                logger.warning(f'Could not install custom Polygonizer: {exc!s}')
 
         self.m = None
         if model:
@@ -49,7 +49,7 @@ class Segmenter:
                     raise KrakenInvalidModelException(f'Invalid model type {nn.model_type} for {self.m}')
                 if 'class_mapping' not in nn.user_metadata:
                     raise KrakenInvalidModelException(f'Segmentation model {self.m} does not contain valid class mapping')
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.error(f'Could not load model ({model}): {e}')
         if self.m is None:
             logger.warning('No custom model passed. Loading default')
@@ -135,7 +135,7 @@ class Segmenter:
     
     def predict(
         self, 
-        image: ImageFile.ImageFile | PathLike | str,
+        image: Image.Image | PathLike | str,
         creator: str = 'octopy',
         sort: bool = False,
         mode: Literal['lines', 'regions', 'all'] = 'all',
@@ -144,7 +144,7 @@ class Segmenter:
         if self.m is None:
             raise ValueError('No model loaded')
         
-        if isinstance(image, ImageFile.ImageFile):
+        if isinstance(image, Image.Image):
             im = image
         else:
             im = Image.open(image)
